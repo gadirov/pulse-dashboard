@@ -1,0 +1,39 @@
+export type MetricUnit = 'count' | 'percent' | 'ms' | 'usd';
+
+const LOCALE = 'en-US';
+
+const formatters: Record<MetricUnit, (value: number) => string> = {
+  count: (value) =>
+    new Intl.NumberFormat(LOCALE, {
+      notation: 'compact',
+      maximumFractionDigits: 1,
+    }).format(value),
+  percent: (value) =>
+    new Intl.NumberFormat(LOCALE, { style: 'percent', maximumFractionDigits: 2 }).format(
+      value,
+    ),
+  ms: (value) => `${Math.round(value)} ms`,
+  usd: (value) =>
+    new Intl.NumberFormat(LOCALE, {
+      style: 'currency',
+      currency: 'USD',
+      maximumFractionDigits: 0,
+    }).format(value),
+};
+
+export function formatMetric(value: number, unit: MetricUnit): string {
+  return formatters[unit](value);
+}
+
+/** Relative change as a fraction, or null when there is no baseline to compare with. */
+export function relativeChange(current: number, previous: number): number | null {
+  return previous === 0 ? null : (current - previous) / Math.abs(previous);
+}
+
+export function formatChange(change: number): string {
+  return new Intl.NumberFormat(LOCALE, {
+    style: 'percent',
+    maximumFractionDigits: 1,
+    signDisplay: 'exceptZero',
+  }).format(change);
+}

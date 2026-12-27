@@ -1,0 +1,23 @@
+@import 'tailwindcss';
+
+/* Semantic tokens: components name a role, never a raw color. */
+:root {
+  color-scheme: light dark;
+  --canvas: light-dark(#f4f6f5, #101514);
+  --surface: light-dark(#ffffff, #18201e);
+  --line: light-dark(#d5dcd9, #2c3835);
+  --ink: light-dark(#14201c, #eaf0ee);
+  --ink-muted: light-dark(#50605a, #9fb0aa);
+  --positive: light-dark(#0b6b46, #5fd3a0);
+  --negative: light-dark(#a8321f, #ff9d8a);
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-positive: var(--positive);
+  --color-negative: var(--negative);
+}
