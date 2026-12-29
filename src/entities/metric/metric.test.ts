@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { getTrend, snapshotSchema } from './model';
-import { simulateSnapshot, TICK_MS } from './simulate';
+import { getTrend, snapshotSchema, TICK_MS } from './model';
+import { simulateSnapshot } from './simulate';
 
 const now = new Date('2026-01-01T00:00:00.000Z');
 
