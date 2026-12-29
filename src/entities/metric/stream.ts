@@ -1,5 +1,5 @@
-import type { Snapshot } from './model';
-import { simulateSnapshot, TICK_MS } from './simulate';
+import { TICK_MS, type Snapshot } from './model';
+import { simulateSnapshot } from './simulate';
 
 /**
  * Emits the current snapshot at once, then a new one on every tick.

@@ -1,4 +1,4 @@
-import type { Metric, Snapshot } from './model';
+import { TICK_MS, type Metric, type Snapshot } from './model';
 
 type Definition = Omit<Metric, 'value' | 'previous'> & { base: number; variance: number };
 
@@ -36,8 +36,6 @@ const DEFINITIONS: Definition[] = [
     variance: 0.15,
   },
 ];
-
-export const TICK_MS = 5_000;
 
 /** Mulberry32 step: a small seeded hash returning a number in [0, 1). */
 function random(seed: number): number {

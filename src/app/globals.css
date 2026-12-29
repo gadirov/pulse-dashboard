@@ -10,6 +10,7 @@
   --ink-muted: light-dark(#50605a, #9fb0aa);
   --positive: light-dark(#0b6b46, #5fd3a0);
   --negative: light-dark(#a8321f, #ff9d8a);
+  --warning: light-dark(#855000, #f0b860);
 }
 
 @theme inline {
@@ -20,4 +21,5 @@
   --color-ink-muted: var(--ink-muted);
   --color-positive: var(--positive);
   --color-negative: var(--negative);
+  --color-warning: var(--warning);
 }

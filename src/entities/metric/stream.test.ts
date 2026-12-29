@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { simulateSnapshot, TICK_MS } from './simulate';
+import { TICK_MS } from './model';
+import { simulateSnapshot } from './simulate';
 import { createSnapshotStream } from './stream';
 
 const tickStart = new Date('2026-01-01T00:00:00.000Z').getTime();

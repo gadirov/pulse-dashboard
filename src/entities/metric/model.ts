@@ -1,5 +1,8 @@
 import { z } from 'zod';
 
+/** How often a new snapshot is published. Server and browser both rely on it. */
+export const TICK_MS = 5_000;
+
 export const metricIdSchema = z.enum(['activeUsers', 'revenue', 'errorRate', 'latency']);
 
 export const metricSchema = z.object({
