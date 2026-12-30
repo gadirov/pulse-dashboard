@@ -5,7 +5,7 @@ import { MetricTile } from './metric-tile';
 import { useLiveSnapshot } from './use-live-snapshot';
 
 export function Overview({ initialSnapshot }: { initialSnapshot: Snapshot }) {
-  const { snapshot, isStale } = useLiveSnapshot(initialSnapshot);
+  const { snapshot, status } = useLiveSnapshot(initialSnapshot);
 
   return (
     <section aria-labelledby="overview-heading">
@@ -15,7 +15,7 @@ export function Overview({ initialSnapshot }: { initialSnapshot: Snapshot }) {
         </h2>
         {/* Always rendered: screen readers announce changes inside an existing region. */}
         <p role="status" className="text-warning text-sm">
-          {isStale && 'Data is stale, reconnecting…'}
+          {status !== 'live' && 'Data is stale, reconnecting…'}
         </p>
       </div>
       <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
