@@ -6,11 +6,18 @@ import { subscribeToSnapshots, type ConnectionStatus } from '@/entities/metric/s
 export function useLiveSnapshot(initialSnapshot: Snapshot) {
   const [snapshot, setSnapshot] = useState(initialSnapshot);
   const [status, setStatus] = useState<ConnectionStatus>('live');
+  const [attempt, setAttempt] = useState(0);
 
+  // A new attempt re-runs the effect, which closes the old connection and opens a new one.
   useEffect(
     () => subscribeToSnapshots({ onSnapshot: setSnapshot, onStatus: setStatus }),
-    [],
+    [attempt],
   );
 
-  return { snapshot, status };
+  function retry() {
+    setStatus('reconnecting');
+    setAttempt((current) => current + 1);
+  }
+
+  return { snapshot, status, retry };
 }
