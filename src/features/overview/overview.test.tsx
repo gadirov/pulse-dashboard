@@ -1,6 +1,7 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import type { Snapshot } from '@/entities/metric/model';
+import { SILENCE_LIMIT_MS, SILENT_CONNECTIONS_LIMIT } from '@/entities/metric/subscribe';
 import { FakeEventSource } from '@/shared/testing/fake-event-source';
 import { Overview } from './overview';
 
@@ -27,6 +28,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.unstubAllGlobals();
 });
 
@@ -47,6 +49,29 @@ it('keeps the last numbers with a notice while disconnected, then recovers', () 
   act(() => FakeEventSource.latest.fail());
   expect(screen.getByText('220 ms')).toBeTruthy();
   expect(screen.getByRole('status').textContent).toBe('Data is stale, reconnecting…');
+
+  receive(230);
+  expect(screen.getByText('230 ms')).toBeTruthy();
+  expect(screen.getByRole('status').textContent).toBe('');
+});
+
+it('offers a retry during a long outage and keeps the last numbers', () => {
+  vi.useFakeTimers();
+  render(<Overview initialSnapshot={latencySnapshot(210)} />);
+  expect(screen.queryByRole('button')).toBeNull();
+
+  act(() => vi.advanceTimersByTime(SILENCE_LIMIT_MS * SILENT_CONNECTIONS_LIMIT));
+  expect(screen.getByText('210 ms')).toBeTruthy();
+  expect(screen.getByRole('status').textContent).toMatch(
+    /^Live updates are unavailable\. Last updated .+\.$/,
+  );
+
+  const previous = FakeEventSource.latest;
+  fireEvent.click(screen.getByRole('button', { name: 'Retry now' }));
+  expect(previous.closed).toBe(true);
+  expect(FakeEventSource.latest).not.toBe(previous);
+  expect(screen.getByRole('status').textContent).toBe('Data is stale, reconnecting…');
+  expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Overview' }));
 
   receive(230);
   expect(screen.getByText('230 ms')).toBeTruthy();

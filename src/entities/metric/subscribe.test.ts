@@ -1,15 +1,19 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { FakeEventSource } from '@/shared/testing/fake-event-source';
 import { simulateSnapshot } from './simulate';
-import { SILENCE_LIMIT_MS, subscribeToSnapshots } from './subscribe';
+import {
+  SILENCE_LIMIT_MS,
+  SILENT_CONNECTIONS_LIMIT,
+  subscribeToSnapshots,
+} from './subscribe';
 
 const snapshot = simulateSnapshot(new Date('2026-01-01T00:00:00.000Z'));
 
 function subscribe() {
   const onSnapshot = vi.fn();
-  const onInterrupted = vi.fn();
-  const stop = subscribeToSnapshots({ onSnapshot, onInterrupted });
-  return { onSnapshot, onInterrupted, stop };
+  const onStatus = vi.fn();
+  const stop = subscribeToSnapshots({ onSnapshot, onStatus });
+  return { onSnapshot, onStatus, stop };
 }
 
 beforeEach(() => {
@@ -24,34 +28,35 @@ afterEach(() => {
 });
 
 it('delivers snapshots from the stream', () => {
-  const { onSnapshot } = subscribe();
+  const { onSnapshot, onStatus } = subscribe();
   FakeEventSource.latest.send(JSON.stringify(snapshot));
   expect(onSnapshot).toHaveBeenCalledExactlyOnceWith(snapshot);
+  expect(onStatus).toHaveBeenCalledExactlyOnceWith('live');
 });
 
 it('reports a dropped connection and leaves the first retry to the browser', () => {
-  const { onInterrupted } = subscribe();
+  const { onStatus } = subscribe();
   FakeEventSource.latest.fail();
-  expect(onInterrupted).toHaveBeenCalledOnce();
+  expect(onStatus).toHaveBeenCalledExactlyOnceWith('reconnecting');
   expect(FakeEventSource.instances).toHaveLength(1);
 });
 
 it('keeps one connection while snapshots arrive', () => {
-  const { onInterrupted } = subscribe();
+  const { onStatus } = subscribe();
   for (let i = 0; i < 3; i++) {
     vi.advanceTimersByTime(SILENCE_LIMIT_MS - 1);
     FakeEventSource.latest.send(JSON.stringify(snapshot));
   }
-  expect(onInterrupted).not.toHaveBeenCalled();
+  expect(onStatus).not.toHaveBeenCalledWith('reconnecting');
   expect(FakeEventSource.instances).toHaveLength(1);
 });
 
 it('replaces a silent connection, and keeps trying', () => {
-  const { onInterrupted } = subscribe();
+  const { onStatus } = subscribe();
   const first = FakeEventSource.latest;
 
   vi.advanceTimersByTime(SILENCE_LIMIT_MS);
-  expect(onInterrupted).toHaveBeenCalledOnce();
+  expect(onStatus).toHaveBeenCalledExactlyOnceWith('reconnecting');
   expect(first.closed).toBe(true);
   expect(FakeEventSource.instances).toHaveLength(2);
 
@@ -59,13 +64,31 @@ it('replaces a silent connection, and keeps trying', () => {
   expect(FakeEventSource.instances).toHaveLength(3);
 });
 
+it('reports a long outage, keeps retrying, and starts over after a snapshot', () => {
+  const { onStatus } = subscribe();
+
+  vi.advanceTimersByTime(SILENCE_LIMIT_MS * SILENT_CONNECTIONS_LIMIT - 1);
+  expect(onStatus).toHaveBeenLastCalledWith('reconnecting');
+  vi.advanceTimersByTime(1);
+  expect(onStatus).toHaveBeenLastCalledWith('unavailable');
+
+  FakeEventSource.latest.fail();
+  expect(onStatus).toHaveBeenLastCalledWith('unavailable');
+  expect(FakeEventSource.instances).toHaveLength(SILENT_CONNECTIONS_LIMIT + 1);
+
+  FakeEventSource.latest.send(JSON.stringify(snapshot));
+  expect(onStatus).toHaveBeenLastCalledWith('live');
+  FakeEventSource.latest.fail();
+  expect(onStatus).toHaveBeenLastCalledWith('reconnecting');
+});
+
 it.each(['not json', '{"metrics":[]}'])('treats %s as silence', (data) => {
-  const { onSnapshot, onInterrupted } = subscribe();
+  const { onSnapshot, onStatus } = subscribe();
   vi.advanceTimersByTime(SILENCE_LIMIT_MS - 1);
   FakeEventSource.latest.send(data);
   vi.advanceTimersByTime(1);
   expect(onSnapshot).not.toHaveBeenCalled();
-  expect(onInterrupted).toHaveBeenCalledOnce();
+  expect(onStatus).toHaveBeenCalledExactlyOnceWith('reconnecting');
 });
 
 it('closes the connection and its timer when stopped', () => {

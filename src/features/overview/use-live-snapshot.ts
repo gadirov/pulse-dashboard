@@ -1,25 +1,23 @@
 import { useEffect, useState } from 'react';
 import type { Snapshot } from '@/entities/metric/model';
-import { subscribeToSnapshots } from '@/entities/metric/subscribe';
+import { subscribeToSnapshots, type ConnectionStatus } from '@/entities/metric/subscribe';
 
 /** Starts from the server-rendered snapshot and keeps the last one while disconnected. */
 export function useLiveSnapshot(initialSnapshot: Snapshot) {
   const [snapshot, setSnapshot] = useState(initialSnapshot);
-  const [isStale, setIsStale] = useState(false);
+  const [status, setStatus] = useState<ConnectionStatus>('live');
+  const [attempt, setAttempt] = useState(0);
 
+  // A new attempt re-runs the effect, which closes the old connection and opens a new one.
   useEffect(
-    () =>
-      subscribeToSnapshots({
-        onSnapshot(next) {
-          setSnapshot(next);
-          setIsStale(false);
-        },
-        onInterrupted() {
-          setIsStale(true);
-        },
-      }),
-    [],
+    () => subscribeToSnapshots({ onSnapshot: setSnapshot, onStatus: setStatus }),
+    [attempt],
   );
 
-  return { snapshot, isStale };
+  function retry() {
+    setStatus('reconnecting');
+    setAttempt((current) => current + 1);
+  }
+
+  return { snapshot, status, retry };
 }
