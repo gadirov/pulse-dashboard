@@ -37,3 +37,11 @@ export function formatChange(change: number): string {
     signDisplay: 'exceptZero',
   }).format(change);
 }
+
+/** Uses the viewer's time zone, so render it in the browser only. */
+export function formatDateTime(iso: string): string {
+  return new Intl.DateTimeFormat(LOCALE, {
+    dateStyle: 'medium',
+    timeStyle: 'short',
+  }).format(new Date(iso));
+}

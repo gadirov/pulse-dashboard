@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatChange, formatMetric, relativeChange } from './format';
+import { formatChange, formatDateTime, formatMetric, relativeChange } from './format';
 
 describe('formatMetric', () => {
   it.each([
@@ -26,5 +26,12 @@ describe('formatChange', () => {
   it('shows a sign for non-zero changes only', () => {
     expect(formatChange(0.052)).toBe('+5.2%');
     expect(formatChange(0)).toBe('0%');
+  });
+});
+
+describe('formatDateTime', () => {
+  it("shows the date and time in the viewer's time zone", () => {
+    const localAfternoon = new Date(2026, 0, 1, 13, 5).toISOString();
+    expect(formatDateTime(localAfternoon)).toMatch(/^Jan 1, 2026, 1:05\sPM$/);
   });
 });
