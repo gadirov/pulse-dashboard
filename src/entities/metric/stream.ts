@@ -1,4 +1,4 @@
-import { TICK_MS, type Snapshot } from './model';
+import { getExpiry, type Snapshot } from './model';
 import { simulateSnapshot } from './simulate';
 
 /**
@@ -23,7 +23,7 @@ export function createSnapshotStream(): ReadableStream<Snapshot> {
 
         // A timer may fire a moment early; never repeat the tick already sent.
         const snapshot = simulateSnapshot(new Date(Math.max(Date.now(), nextTickAt)));
-        nextTickAt = Date.parse(snapshot.generatedAt) + TICK_MS;
+        nextTickAt = getExpiry(snapshot);
         controller.enqueue(snapshot);
       },
       cancel() {
