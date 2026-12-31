@@ -24,6 +24,11 @@ export type Metric = z.infer<typeof metricSchema>;
 export type Snapshot = z.infer<typeof snapshotSchema>;
 export type Trend = 'improved' | 'worsened' | 'unchanged';
 
+/** When the next snapshot replaces this one, as a timestamp in milliseconds. */
+export function getExpiry({ generatedAt }: Pick<Snapshot, 'generatedAt'>): number {
+  return Date.parse(generatedAt) + TICK_MS;
+}
+
 export function getTrend({
   value,
   previous,

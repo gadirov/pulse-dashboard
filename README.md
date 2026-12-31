@@ -34,7 +34,7 @@ Imports only point down this list. See
 ## Roadmap
 
 - [x] Architecture, CI, design tokens
-- [ ] Live data over SSE, with caching and error states
+- [x] Live data over SSE, with caching and error states
 - [ ] Virtualized table of 100k rows, filters kept in the URL
 - [ ] Charts, keyboard navigation, accessibility pass
 - [ ] End-to-end tests and performance measurements
