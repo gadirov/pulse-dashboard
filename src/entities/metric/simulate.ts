@@ -1,3 +1,4 @@
+import { random } from '@/shared/lib/random';
 import { TICK_MS, type Metric, type Snapshot } from './model';
 
 type Definition = Omit<Metric, 'value' | 'previous'> & { base: number; variance: number };
@@ -36,14 +37,6 @@ const DEFINITIONS: Definition[] = [
     variance: 0.15,
   },
 ];
-
-/** Mulberry32 step: a small seeded hash returning a number in [0, 1). */
-function random(seed: number): number {
-  let t = (seed + 0x6d2b79f5) | 0;
-  t = Math.imul(t ^ (t >>> 15), t | 1);
-  t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-  return ((t ^ (t >>> 14)) >>> 0) / 4_294_967_296;
-}
 
 function sample({ base, variance }: Definition, index: number, tick: number): number {
   return base * (1 + (random(tick * DEFINITIONS.length + index) * 2 - 1) * variance);
