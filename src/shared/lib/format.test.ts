@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { formatChange, formatDateTime, formatMetric, relativeChange } from './format';
+import {
+  formatChange,
+  formatDateTime,
+  formatMetric,
+  formatUtcDateTime,
+  relativeChange,
+} from './format';
 
 describe('formatMetric', () => {
   it.each([
@@ -33,5 +39,11 @@ describe('formatDateTime', () => {
   it("shows the date and time in the viewer's time zone", () => {
     const localAfternoon = new Date(2026, 0, 1, 13, 5).toISOString();
     expect(formatDateTime(localAfternoon)).toMatch(/^Jan 1, 2026, 1:05\sPM$/);
+  });
+});
+
+describe('formatUtcDateTime', () => {
+  it('does not depend on the time zone of the viewer', () => {
+    expect(formatUtcDateTime('2026-12-30T23:59:41.250Z')).toBe('2026-12-30 23:59:41');
   });
 });
