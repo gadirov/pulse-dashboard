@@ -45,3 +45,8 @@ export function formatDateTime(iso: string): string {
     timeStyle: 'short',
   }).format(new Date(iso));
 }
+
+/** The same on the server and in every browser, so it is safe to render on the server. */
+export function formatUtcDateTime(iso: string): string {
+  return new Date(iso).toISOString().slice(0, 19).replace('T', ' ');
+}
